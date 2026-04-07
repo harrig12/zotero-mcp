@@ -2,17 +2,25 @@
 
 MCP server that gives Cursor AI live read access to your Zotero library. Ask Cursor to look up papers by author, topic, or collection — it queries your real library on demand.
 
+This projcet is 100% vibe coded
+
+## Inspiration
+
+The starting point was wanting Cursor to have context about academic papers alongside an analysis project . Result: a lightweight MCP server giving Cursor live read access to the Zotero web API on demand. The goal isn't to dump your whole library into context — it's to let the AI look things up, surface your notes, follow connections between papers, and reason about what you've been reading.
+
 ## How it works
 
 Cursor calls these tools exposed by this server:
 
-| Tool | Purpose |
-|------|---------|
-| `zotero_search` | Full-text search across your library (personal or group) |
-| `zotero_get_item` | Full metadata + abstract for one item |
-| `zotero_list_collections` | Browse your collections (personal or group) |
-| `zotero_get_collection_items` | Items within a collection (personal or group) |
-| `zotero_list_groups` | List all group libraries you have access to |
+
+| Tool                          | Purpose                                                  |
+| ----------------------------- | -------------------------------------------------------- |
+| `zotero_search`               | Full-text search across your library (personal or group) |
+| `zotero_get_item`             | Full metadata + abstract for one item                    |
+| `zotero_list_collections`     | Browse your collections (personal or group)              |
+| `zotero_get_collection_items` | Items within a collection (personal or group)            |
+| `zotero_list_groups`          | List all group libraries you have access to              |
+
 
 The server runs as a subprocess on stdio transport — Cursor spawns it, passes credentials via environment variables, and kills it when done.
 
@@ -121,13 +129,15 @@ Returns: `[{key, title, authors, year, abstract, item_type}, ...]`
 ## Changelog
 
 ### Recent changes
+
 - **Group library support** — new `zotero_list_groups()` tool to discover group IDs; all existing tools now accept an optional `group_id` parameter to query a group library instead of your personal one
 - **Notes included in search** — Zotero notes are no longer excluded from results; note content (HTML-stripped) is surfaced as title/abstract
 
-## Planned improvements
+## Potential improvements
 
-- [ ] **Dedicated note search** — `zotero_search_notes(query)` tool that searches only within user notes, with full note content returned
-- [ ] **Tag support** — expose `zotero_get_tags()` to list all tags in library, and `zotero_search_by_tag(tag)` to filter by tag
-- [ ] **Tag colors** — Zotero supports colored tags (position 1–9); surface these in tag metadata so Cursor can reason about your personal tagging system
-- [ ] **Auto-tag awareness** — distinguish between user-created tags and auto-generated ones (e.g. from Zotero connectors or imports); Zotero marks these with `type: 1` vs `type: 0`
-- [ ] **Tag search in `zotero_search`** — include tags in search results by default so Cursor sees how you've categorised a paper
+- **Dedicated note search** — `zotero_search_notes(query)` tool that searches only within user notes, with full note content returned
+- **Tag support** — expose `zotero_get_tags()` to list all tags in library, and `zotero_search_by_tag(tag)` to filter by tag
+- **Tag colors** — Zotero supports colored tags (position 1–9); surface these in tag metadata so Cursor can reason about your personal tagging system
+- **Auto-tag awareness** — distinguish between user-created tags and auto-generated ones (e.g. from Zotero connectors or imports); Zotero marks these with `type: 1` vs `type: 0`
+- **Tag search in `zotero_search`** — include tags in search results by default so Cursor sees how you've categorised a paper
+
